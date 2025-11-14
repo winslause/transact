@@ -1,0 +1,518 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Transaction Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="font-sans bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-coins text-2xl"></i>
+                    <h1 class="text-2xl font-bold">CryptoTransaction</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="bg-white text-primary-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-wallet mr-2"></i>Connect Wallet
+                    </button>
+                    <div class="h-8 w-8 rounded-full bg-white flex items-center justify-center">
+                        <i class="fas fa-user text-primary-700"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column - Transaction Form -->
+            <div class="lg:col-span-2">
+                <div class="card-shadow bg-white rounded-xl p-6 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Create Transaction</h2>
+                    
+                    <!-- Transaction Type Selection -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">Transaction Type</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-primary-500 transition-colors">
+                                <div class="flex items-center">
+                                    <div class="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center mr-4">
+                                        <i class="fas fa-exchange-alt text-primary-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">ERC-20 Token Transfer</h4>
+                                        <p class="text-sm text-gray-500">Send tokens to another wallet</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-primary-500 transition-colors">
+                                <div class="flex items-center">
+                                    <div class="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center mr-4">
+                                        <i class="fas fa-file-contract text-primary-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">Smart Contract</h4>
+                                        <p class="text-sm text-gray-500">Deploy or interact with contracts</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Transaction Details Form -->
+                    <form id="transactionForm">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2" for="sender">Sender Address</label>
+                                <div class="relative">
+                                    <input type="text" id="sender" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="0x...">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                                        <i class="fas fa-wallet text-gray-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2" for="recipient">Recipient Address</label>
+                                <div class="relative">
+                                    <input type="text" id="recipient" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="0x...">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                                        <i class="fas fa-user text-gray-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2" for="token">Token Contract Address</label>
+                                <div class="relative">
+                                    <input type="text" id="token" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="0x...">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                                        <i class="fas fa-coins text-gray-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2" for="amount">Amount</label>
+                                <div class="relative">
+                                    <input type="text" id="amount" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="100">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                                        <span class="text-gray-500">Tokens</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2" for="gas">Gas Limit</label>
+                                <div class="relative">
+                                    <input type="number" id="gas" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" value="60000" min="50000" max="70000">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                                        <span class="text-gray-500">Units</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">Must be between 50,000 and 70,000</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2" for="gasPrice">Gas Price</label>
+                                <div class="relative">
+                                    <input type="number" id="gasPrice" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" value="2" min="2" step="0.1">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                                        <span class="text-gray-500">Gwei</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">Must be at least 2 Gwei</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2" for="fiat">Fiat Value</label>
+                            <div class="relative">
+                                <input type="text" id="fiat" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="USD 10,000">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                                    <i class="fas fa-dollar-sign text-gray-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <button type="button" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                                <i class="fas fa-redo-alt mr-2"></i>Reset Form
+                            </button>
+                            <button type="button" id="generateTx" class="px-6 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors">
+                                <i class="fas fa-bolt mr-2"></i>Generate Transaction
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Transaction Output -->
+                <div class="card-shadow bg-white rounded-xl p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Transaction Output</h2>
+                    
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">Signed Raw Transaction Hex</h3>
+                            <button class="text-primary-600 hover:text-primary-800 flex items-center">
+                                <i class="fas fa-copy mr-1"></i> Copy
+                            </button>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-lg overflow-x-auto">
+                            <code class="text-sm text-gray-800 break-all" id="rawTxHex">
+                                Waiting for transaction generation...
+                            </code>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">Transaction Hash</h3>
+                            <button class="text-primary-600 hover:text-primary-800 flex items-center">
+                                <i class="fas fa-copy mr-1"></i> Copy
+                            </button>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-lg overflow-x-auto">
+                            <code class="text-sm text-gray-800 break-all" id="txHash">
+                                Waiting for transaction generation...
+                            </code>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">JSON Metadata</h3>
+                        <div class="bg-gray-100 p-4 rounded-lg overflow-x-auto">
+                            <pre class="text-sm text-gray-800" id="jsonOutput">
+{
+  "type": "api_fully_converted",
+  "sender": "",
+  "recipient": "",
+  "chain": "ethereum",
+  "token_contract": "",
+  "amount_tokens": "",
+  "decimals": 18,
+  "fiat_value": "",
+  "gas": 0,
+  "gasPrice_wei": 0,
+  "nonce": 0,
+  "signed_raw_tx_hex": "",
+  "tx_hash": "",
+  "timestamp": 0
+}</pre>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <button id="uploadBtn" class="px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors flex items-center">
+                            <i class="fas fa-cloud-upload-alt mr-2"></i> Upload to Endpoint
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column - Info & Status -->
+            <div class="lg:col-span-1">
+                <!-- Security Notice -->
+                <div class="card-shadow bg-white rounded-xl p-6 mb-8 border-l-4 border-red-500">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-shield-alt text-red-500 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-bold text-gray-800">Security First</h3>
+                            <p class="text-gray-600 mt-2 text-sm">
+                                Never share your private key. Sign locally and send only the signed raw transaction hex and transaction hash.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Transaction Status -->
+                <div class="card-shadow bg-white rounded-xl p-6 mb-8">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Transaction Status</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center mr-3">
+                                <i class="fas fa-check text-primary-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-700">Form Completed</p>
+                                <p class="text-sm text-gray-500">All required fields filled</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center mr-3">
+                                <i class="fas fa-spinner animate-spin text-gray-500"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-700">Transaction Signed</p>
+                                <p class="text-sm text-gray-500">Locally with private key</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center mr-3">
+                                <span class="text-gray-500">3</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-700">JSON Created</p>
+                                <p class="text-sm text-gray-500">With metadata and fiat value</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center mr-3">
+                                <span class="text-gray-500">4</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-700">Uploaded to Endpoint</p>
+                                <p class="text-sm text-gray-500">HTTPS with TLS verification</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Network Info -->
+                <div class="card-shadow bg-white rounded-xl p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Network Information</h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Network</span>
+                            <span class="font-medium">Ethereum Mainnet</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Chain ID</span>
+                            <span class="font-medium">1</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Gas Price</span>
+                            <span class="font-medium">42 Gwei</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Last Block</span>
+                            <span class="font-medium">15,842,107</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <h4 class="font-medium text-gray-700 mb-2">Token Details</h4>
+                        <div class="flex items-center mb-3">
+                            <div class="h-6 w-6 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-bold mr-2">
+                                T
+                            </div>
+                            <span class="font-medium">Test Token (TEST)</span>
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            <div class="flex justify-between mb-1">
+                                <span>Balance:</span>
+                                <span>1,250.50 TEST</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Value:</span>
+                                <span>$12,505.00 USD</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-coins text-2xl text-primary-500"></i>
+                        <h2 class="text-xl font-bold">CryptoTransaction</h2>
+                    </div>
+                    <p class="text-gray-400 mt-2">Secure cryptocurrency transaction management</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-github text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-discord text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-6 pt-6 text-center text-gray-400 text-sm">
+                <p>© 2023 CryptoTransaction. All rights reserved. For demonstration purposes only.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Generate Transaction Button
+            document.getElementById('generateTx').addEventListener('click', function() {
+                const sender = document.getElementById('sender').value || '0x742d35Cc6634C0532925a3b8Dc2388e46b6F0522';
+                const recipient = document.getElementById('recipient').value || '0x8a4d4b4c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b';
+                const token = document.getElementById('token').value || '0x1985365e9f78359a9B6AD760e32412f4a445E862';
+                const amount = document.getElementById('amount').value || '100';
+                const gas = document.getElementById('gas').value || '60000';
+                const gasPrice = document.getElementById('gasPrice').value || '2';
+                const fiat = document.getElementById('fiat').value || 'USD 10,000';
+                
+                // Generate mock transaction data
+                const rawTxHex = '0xf86c808504a817c80082520894' + recipient.substring(2) + '872386f26fc100008025a0' + 
+                                 '5f1f0e4d6e4a8b0a5f1f0e4d6e4a8b0a5f1f0e4d6e4a8b0a5f1f0e4d6e4a8b0a5f1f0e4a0' + 
+                                 '5f1f0e4d6e4a8b0a5f1f0e4d6e4a8b0a5f1f0e4d6e4a8b0a5f1f0e4d6e4a8b0a5f1f0e4';
+                
+                const txHash = '0x' + Math.random().toString(16).substr(2, 64);
+                
+                // Update the UI
+                document.getElementById('rawTxHex').textContent = rawTxHex;
+                document.getElementById('txHash').textContent = txHash;
+                
+                // Update JSON
+                const jsonData = {
+                    "type": "api_fully_converted",
+                    "sender": sender,
+                    "recipient": recipient,
+                    "chain": "ethereum",
+                    "token_contract": token,
+                    "amount_tokens": amount,
+                    "decimals": 18,
+                    "fiat_value": fiat,
+                    "gas": parseInt(gas),
+                    "gasPrice_wei": parseInt(gasPrice) * 1000000000,
+                    "nonce": 42,
+                    "signed_raw_tx_hex": rawTxHex,
+                    "tx_hash": txHash,
+                    "timestamp": Math.floor(Date.now() / 1000)
+                };
+                
+                document.getElementById('jsonOutput').textContent = JSON.stringify(jsonData, null, 2);
+                
+                // Update status indicators
+                const statusIcons = document.querySelectorAll('.flex.items-center .bg-gray-200');
+                statusIcons[0].classList.remove('bg-gray-200');
+                statusIcons[0].classList.add('bg-primary-100');
+                statusIcons[0].querySelector('i').classList.remove('fa-spinner', 'animate-spin', 'text-gray-500');
+                statusIcons[0].querySelector('i').classList.add('fa-check', 'text-primary-600');
+                
+                statusIcons[1].classList.remove('bg-gray-200');
+                statusIcons[1].classList.add('bg-primary-100');
+                statusIcons[1].innerHTML = '<i class="fas fa-check text-primary-600"></i>';
+                
+                // Show success message
+                showNotification('Transaction generated successfully!', 'success');
+            });
+            
+            // Upload Button
+            document.getElementById('uploadBtn').addEventListener('click', function() {
+                // Simulate upload process
+                const btn = this;
+                const originalText = btn.innerHTML;
+                
+                btn.innerHTML = '<i class="fas fa-spinner animate-spin mr-2"></i> Uploading...';
+                btn.disabled = true;
+                
+                setTimeout(function() {
+                    btn.innerHTML = '<i class="fas fa-check mr-2"></i> Uploaded Successfully';
+                    btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    btn.classList.add('bg-green-500');
+                    
+                    // Update status indicators
+                    const statusIcons = document.querySelectorAll('.flex.items-center .bg-gray-200');
+                    statusIcons[2].classList.remove('bg-gray-200');
+                    statusIcons[2].classList.add('bg-primary-100');
+                    statusIcons[2].innerHTML = '<i class="fas fa-check text-primary-600"></i>';
+                    
+                    statusIcons[3].classList.remove('bg-gray-200');
+                    statusIcons[3].classList.add('bg-primary-100');
+                    statusIcons[3].innerHTML = '<i class="fas fa-check text-primary-600"></i>';
+                    
+                    showNotification('Transaction data uploaded to endpoint successfully!', 'success');
+                    
+                    // Reset button after 3 seconds
+                    setTimeout(function() {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                        btn.classList.remove('bg-green-500');
+                        btn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    }, 3000);
+                }, 2000);
+            });
+            
+            // Copy buttons
+            document.querySelectorAll('.text-primary-600').forEach(button => {
+                button.addEventListener('click', function() {
+                    const textToCopy = this.parentElement.nextElementSibling.textContent;
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        showNotification('Copied to clipboard!', 'success');
+                    });
+                });
+            });
+            
+            // Notification function
+            function showNotification(message, type) {
+                const notification = document.createElement('div');
+                notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg text-white ${
+                    type === 'success' ? 'bg-green-500' : 'bg-red-500'
+                }`;
+                notification.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'} mr-2"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
